@@ -27,28 +27,28 @@ const MODEL_OPTIONS = [
   {
     value: 'logistic_regression',
     label: 'Logistic Regression',
-    note: 'Highest overall accuracy (88.6%) — recommended default.',
+    note: 'Most accurate overall (88.6%) — recommended for most checks.',
   },
   {
     value: 'decision_tree',
     label: 'Decision Tree',
-    note: 'Highest default detection recall (23.1%) — flags more borderline risks.',
+    note: 'Best at catching risky loans (23.1% recall) — useful for extra caution.',
   },
   {
     value: 'knn',
     label: 'K-Nearest Neighbors (k=5)',
-    note: 'Compares against the 5 most similar historical loans.',
+    note: 'Compares your details with the 5 most similar past loans.',
   },
   {
     value: 'naive_bayes',
     label: 'Naive Bayes',
-    note: 'Conservative probabilistic classifier with highest precision.',
+    note: 'Very careful before marking a loan as risky.',
   },
 ]
 
 const STEPS = [
-  { id: 0, title: 'Personal Info', short: 'Personal', icon: User },
-  { id: 1, title: 'Income & Work', short: 'Income', icon: Briefcase },
+  { id: 0, title: 'About You', short: 'About You', icon: User },
+  { id: 1, title: 'Job & Pay', short: 'Job & Pay', icon: Briefcase },
   { id: 2, title: 'Loan Details', short: 'Loan', icon: Landmark },
   { id: 3, title: 'Credit & Model', short: 'Credit', icon: CreditCard },
 ]
@@ -80,69 +80,69 @@ function validateStep(stepIndex, form) {
   if (stepIndex === 0) {
     const age = num(form.age)
     if (Number.isNaN(age) || !Number.isInteger(age) || age < 18 || age > 100) {
-      errors.age = 'Please enter a whole age between 18 and 100 years.'
+      errors.age = 'Please enter a whole age between 18 and 100.'
     }
     if (!EDUCATION_OPTIONS.includes(form.education)) {
-      errors.education = 'Please select an education level.'
+      errors.education = 'Please pick an education level.'
     }
     if (!MARITAL_OPTIONS.includes(form.maritalstatus)) {
-      errors.maritalstatus = 'Please select a marital status.'
+      errors.maritalstatus = 'Please pick your marital status.'
     }
     if (!YES_NO_OPTIONS.includes(form.hasdependents)) {
-      errors.hasdependents = 'Please indicate whether you have dependents.'
+      errors.hasdependents = 'Please choose Yes or No.'
     }
   }
 
   if (stepIndex === 1) {
     if (!EMPLOYMENT_OPTIONS.includes(form.employmenttype)) {
-      errors.employmenttype = 'Please select an employment type.'
+      errors.employmenttype = 'Please pick your work status.'
     }
     const months = num(form.monthsemployed)
     if (Number.isNaN(months) || !Number.isInteger(months) || months < 0) {
-      errors.monthsemployed = 'Please enter 0 or more whole months employed.'
+      errors.monthsemployed = 'Please enter 0 or more whole months.'
     }
     const income = num(form.income)
     if (Number.isNaN(income) || !Number.isInteger(income) || income < 0) {
-      errors.income = 'Please enter a valid annual income ($0 or higher).'
+      errors.income = 'Please enter a valid yearly income ($0 or more).'
     }
     const dti = num(form.dti_ratio)
     if (Number.isNaN(dti) || dti < 0 || dti > 1) {
-      errors.dti_ratio = 'Debt-to-income ratio must be between 0.00 and 1.00.'
+      errors.dti_ratio = 'Please enter a number between 0.00 and 1.00.'
     }
   }
 
   if (stepIndex === 2) {
     if (!LOAN_PURPOSE_OPTIONS.includes(form.loanpurpose)) {
-      errors.loanpurpose = 'Please choose a loan purpose.'
+      errors.loanpurpose = 'Please pick what the loan is for.'
     }
     const amount = num(form.loanamount)
     if (Number.isNaN(amount) || !Number.isInteger(amount) || amount < 1000) {
-      errors.loanamount = 'Loan amount must be at least $1,000 (whole dollars).'
+      errors.loanamount = 'Loan amount must be at least $1,000.'
     }
     const term = num(form.loanterm)
     if (Number.isNaN(term) || !Number.isInteger(term) || term < 6 || term > 360) {
-      errors.loanterm = 'Loan term must be a whole number between 6 and 360 months.'
+      errors.loanterm = 'Loan length must be between 6 and 360 months.'
     }
     const rate = num(form.interestrate)
     if (Number.isNaN(rate) || rate < 0 || rate > 30) {
-      errors.interestrate = 'Interest rate must be between 0.0% and 30.0%.'
+      errors.interestrate = 'Interest rate must be between 0% and 30%.'
     }
   }
 
   if (stepIndex === 3) {
     const score = num(form.creditscore)
     if (Number.isNaN(score) || !Number.isInteger(score) || score < 300 || score > 850) {
-      errors.creditscore = 'Credit score must be a whole number between 300 and 850.'
+      errors.creditscore = 'Credit score must be between 300 and 850.'
     }
     const lines = num(form.numcreditlines)
     if (Number.isNaN(lines) || !Number.isInteger(lines) || lines < 0) {
-      errors.numcreditlines = 'Number of credit lines must be 0 or more.'
+      errors.numcreditlines = 'Please enter 0 or more accounts.'
     }
     if (!YES_NO_OPTIONS.includes(form.hasmortgage)) {
-      errors.hasmortgage = 'Please select Yes or No.'
+      errors.hasmortgage = 'Please choose Yes or No.'
     }
     if (!YES_NO_OPTIONS.includes(form.hascosigner)) {
-      errors.hascosigner = 'Please select Yes or No.'
+      errors.hascosigner = 'Please choose Yes or No.'
     }
   }
 
@@ -165,10 +165,10 @@ function validateAll(form) {
 function getCreditBand(score) {
   const n = Number(score)
   if (Number.isNaN(n)) return ''
-  if (n >= 740) return 'Excellent'
+  if (n >= 740) return 'Great'
   if (n >= 670) return 'Good'
   if (n >= 580) return 'Fair'
-  return 'Needs improvement'
+  return 'Low'
 }
 
 function estimateMonthlyPayment(amountStr, rateStr, termStr) {
@@ -356,9 +356,12 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
         <div className="mb-8">
           <div className="flex items-center justify-between text-[13px] font-medium text-ink-muted mb-3">
             <span>
-              Step {step + 1} of {STEPS.length}: <strong className="text-ink">{STEPS[step].title}</strong>
+              Step {step + 1} of {STEPS.length}:{' '}
+              <strong className="text-ink">{STEPS[step].title}</strong>
             </span>
-            <span className="tabular-nums">{Math.round(((step + 1) / STEPS.length) * 100)}% complete</span>
+            <span className="tabular-nums">
+              {Math.round(((step + 1) / STEPS.length) * 100)}% done
+            </span>
           </div>
 
           <div className="w-full h-1.5 bg-subtle rounded-full overflow-hidden mb-4">
@@ -368,7 +371,7 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
             />
           </div>
 
-          <ol className="grid grid-cols-4 gap-2" aria-label="Application steps">
+          <ol className="grid grid-cols-4 gap-2" aria-label="Form steps">
             {STEPS.map((s) => {
               const Icon = s.icon
               const isCurrent = s.id === step
@@ -411,19 +414,19 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
           </ol>
         </div>
 
-        {/* Step 1: Personal Info */}
+        {/* Step 1: About You */}
         {step === 0 && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold text-ink">Personal Information</h2>
+              <h2 className="text-lg font-semibold text-ink">About You</h2>
               <p className="text-sm text-ink-muted mt-0.5">
-                Basic demographic details used alongside your financial profile.
+                Start with a few basic personal details.
               </p>
             </div>
 
             <FieldWrapper
               id="age"
-              label="Applicant Age"
+              label="Your Age"
               unit={form.age ? `${form.age} years` : '18 – 100 yrs'}
               helper="Must be between 18 and 100 years old."
               error={errors.age}
@@ -470,20 +473,20 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
                 max={100}
                 value={Math.min(100, Math.max(18, Number(form.age) || 18))}
                 onChange={(e) => updateField('age', e.target.value)}
-                aria-label="Applicant age slider"
+                aria-label="Your age slider"
                 className="lg-slider mt-3"
               />
             </FieldWrapper>
 
             <RadioGroup
-              label="Highest Education Level"
+              label="Education Level"
               name="education"
               value={form.education}
               onChange={(val) => updateField('education', val)}
               options={EDUCATION_OPTIONS}
               columns={4}
               error={errors.education}
-              helper="Select the highest level of formal education completed."
+              helper="Pick the highest school or college level you finished."
             />
 
             <RadioGroup
@@ -497,30 +500,30 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
             />
 
             <RadioGroup
-              label="Do you have financial dependents?"
+              label="Do others depend on your income?"
               name="hasdependents"
               value={form.hasdependents}
               onChange={(val) => updateField('hasdependents', val)}
               options={YES_NO_OPTIONS}
               columns={2}
               error={errors.hasdependents}
-              helper="Children or family members who rely on your income."
+              helper="For example, children or family members you support."
             />
           </div>
         )}
 
-        {/* Step 2: Income & Employment */}
+        {/* Step 2: Job & Pay */}
         {step === 1 && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold text-ink">Income & Employment</h2>
+              <h2 className="text-lg font-semibold text-ink">Job & Pay</h2>
               <p className="text-sm text-ink-muted mt-0.5">
-                Your earnings stability and existing monthly debt obligations.
+                Tell us about your work, yearly pay, and current debts.
               </p>
             </div>
 
             <RadioGroup
-              label="Employment Status"
+              label="Work Status"
               name="employmenttype"
               value={form.employmenttype}
               onChange={(val) => updateField('employmenttype', val)}
@@ -531,13 +534,13 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
 
             <FieldWrapper
               id="monthsemployed"
-              label="Time in Current Employment"
+              label="How long at your current job?"
               unit={
                 form.monthsemployed !== '' && !Number.isNaN(Number(form.monthsemployed))
                   ? `${form.monthsemployed} mos (${(Number(form.monthsemployed) / 12).toFixed(1)} yrs)`
                   : 'months'
               }
-              helper="Enter 0 if currently unemployed."
+              helper="Enter 0 if you are not working right now."
               error={errors.monthsemployed}
             >
               <input
@@ -556,20 +559,20 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
                 max={240}
                 value={Math.min(240, Math.max(0, Number(form.monthsemployed) || 0))}
                 onChange={(e) => updateField('monthsemployed', e.target.value)}
-                aria-label="Months employed slider"
+                aria-label="Months at current job slider"
                 className="lg-slider mt-3"
               />
             </FieldWrapper>
 
             <FieldWrapper
               id="income"
-              label="Annual Gross Income (USD)"
+              label="Yearly Income (USD)"
               unit={
                 form.income !== '' && !Number.isNaN(Number(form.income))
                   ? `$${Number(form.income).toLocaleString()} / yr`
                   : 'USD / yr'
               }
-              helper="Total pre-tax yearly earnings (model trained on USD values, e.g. $60,000)."
+              helper="Total pay per year before tax (for example, $60,000)."
               error={errors.income}
             >
               <div className="relative">
@@ -595,20 +598,20 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
                 step={1000}
                 value={Math.min(200000, Math.max(0, Number(form.income) || 0))}
                 onChange={(e) => updateField('income', e.target.value)}
-                aria-label="Annual income slider"
+                aria-label="Yearly income slider"
                 className="lg-slider mt-3"
               />
             </FieldWrapper>
 
             <FieldWrapper
               id="dti_ratio"
-              label="Debt-to-Income (DTI) Ratio"
+              label="Monthly Debt Share (DTI)"
               unit={
                 form.dti_ratio !== '' && !Number.isNaN(Number(form.dti_ratio))
-                  ? `${Math.round(Number(form.dti_ratio) * 100)}% of income`
+                  ? `${Math.round(Number(form.dti_ratio) * 100)}% of pay`
                   : '0.00 – 1.00'
               }
-              helper="Share of monthly gross income going toward debt payments (0.35 = 35%). Lower is healthier."
+              helper="How much of your monthly pay goes toward debt (0.35 means 35%). Lower is better."
               error={errors.dti_ratio}
             >
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
@@ -632,12 +635,12 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
                     step={0.01}
                     value={Math.min(1, Math.max(0, Number(form.dti_ratio) || 0))}
                     onChange={(e) => updateField('dti_ratio', e.target.value)}
-                    aria-label="DTI ratio slider"
+                    aria-label="Monthly debt share slider"
                     className="lg-slider"
                   />
                   <div className="flex justify-between text-[12px] text-ink-muted mt-1">
                     <span>0% (No debt)</span>
-                    <span>36% (Healthy)</span>
+                    <span>36% (Good)</span>
                     <span>100%</span>
                   </div>
                 </div>
@@ -652,12 +655,12 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
             <div>
               <h2 className="text-lg font-semibold text-ink">Loan Details</h2>
               <p className="text-sm text-ink-muted mt-0.5">
-                How much you plan to borrow, for what purpose, and at what terms.
+                How much money you need, why you need it, and for how long.
               </p>
             </div>
 
             <RadioGroup
-              label="Loan Purpose"
+              label="What is the loan for?"
               name="loanpurpose"
               value={form.loanpurpose}
               onChange={(val) => updateField('loanpurpose', val)}
@@ -668,7 +671,7 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
 
             <FieldWrapper
               id="loanamount"
-              label="Requested Loan Amount (USD)"
+              label="Loan Amount Needed (USD)"
               unit={
                 form.loanamount !== '' && !Number.isNaN(Number(form.loanamount))
                   ? `$${Number(form.loanamount).toLocaleString()}`
@@ -707,13 +710,13 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
 
             <FieldWrapper
               id="loanterm"
-              label="Repayment Term"
+              label="How long to pay back?"
               unit={
                 form.loanterm !== '' && !Number.isNaN(Number(form.loanterm))
                   ? `${form.loanterm} mos (${(Number(form.loanterm) / 12).toFixed(1)} yrs)`
                   : '6 – 360 months'
               }
-              helper="Choose a common term preset or enter between 6 and 360 months."
+              helper="Pick a quick option or type between 6 and 360 months."
               error={errors.loanterm}
             >
               <div className="flex flex-wrap gap-2 mb-2.5">
@@ -750,9 +753,9 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
 
             <FieldWrapper
               id="interestrate"
-              label="Annual Interest Rate"
-              unit={form.interestrate !== '' ? `${form.interestrate}% APR` : '0.0 – 30.0%'}
-              helper="Expected annual percentage rate (0% to 30%)."
+              label="Yearly Interest Rate"
+              unit={form.interestrate !== '' ? `${form.interestrate}% per year` : '0% – 30%'}
+              helper="Enter a rate between 0% and 30%."
               error={errors.interestrate}
             >
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
@@ -790,13 +793,13 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
           </div>
         )}
 
-        {/* Step 4: Credit History & Model */}
+        {/* Step 4: Credit & Model */}
         {step === 3 && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold text-ink">Credit History & Model</h2>
+              <h2 className="text-lg font-semibold text-ink">Credit & Model</h2>
               <p className="text-sm text-ink-muted mt-0.5">
-                Credit standing, existing obligations, and which model to evaluate.
+                Your credit score, existing loans, and which model to run.
               </p>
             </div>
 
@@ -808,7 +811,7 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
                   ? `${form.creditscore} · ${getCreditBand(form.creditscore)}`
                   : '300 – 850'
               }
-              helper="Standard FICO-style range from 300 (poor) to 850 (excellent)."
+              helper="A score from 300 (low) to 850 (great)."
               error={errors.creditscore}
             >
               <input
@@ -832,23 +835,23 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
                 className="lg-slider mt-3"
               />
               <div className="flex justify-between text-[12px] text-ink-muted mt-1">
-                <span>300 (Poor)</span>
+                <span>300 (Low)</span>
                 <span>670 (Good)</span>
-                <span>850 (Excellent)</span>
+                <span>850 (Great)</span>
               </div>
             </FieldWrapper>
 
             <FieldWrapper
               id="numcreditlines"
-              label="Open Credit Lines"
+              label="Active Credit Accounts"
               unit="accounts"
-              helper="Total active credit cards, auto loans, or credit accounts."
+              helper="Total credit cards or loans you currently have open."
               error={errors.numcreditlines}
             >
               <div className="flex items-center gap-3 max-w-xs">
                 <button
                   type="button"
-                  aria-label="Decrease credit lines"
+                  aria-label="Decrease active credit accounts"
                   onClick={() =>
                     updateField(
                       'numcreditlines',
@@ -873,7 +876,7 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
                 />
                 <button
                   type="button"
-                  aria-label="Increase credit lines"
+                  aria-label="Increase active credit accounts"
                   onClick={() =>
                     updateField('numcreditlines', String((Number(form.numcreditlines) || 0) + 1))
                   }
@@ -886,7 +889,7 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <RadioGroup
-                label="Existing Mortgage?"
+                label="Do you have a home loan?"
                 name="hasmortgage"
                 value={form.hasmortgage}
                 onChange={(val) => updateField('hasmortgage', val)}
@@ -895,7 +898,7 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
                 error={errors.hasmortgage}
               />
               <RadioGroup
-                label="Co-Signer on Loan?"
+                label="Does someone co-sign this loan?"
                 name="hascosigner"
                 value={form.hascosigner}
                 onChange={(val) => updateField('hascosigner', val)}
@@ -907,7 +910,7 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
 
             <FieldWrapper
               id="model_name"
-              label="Prediction Model"
+              label="Choose Prediction Model"
               helper={selectedModel?.note}
             >
               <select
@@ -940,7 +943,7 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
               onClick={handleReset}
               disabled={loading}
               className="btn-secondary text-ink-muted hover:text-ink"
-              title="Reset all fields to defaults"
+              title="Reset all fields"
             >
               <RotateCcw size={15} />
               Reset
@@ -973,7 +976,7 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
                   {loading ? (
                     <>
                       <Loader2 size={16} className="animate-spin" />
-                      Checking loan...
+                      Checking...
                     </>
                   ) : (
                     <>
@@ -988,28 +991,26 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
         </div>
       </div>
 
-      {/* Live Application Snapshot Sidebar */}
+      {/* Live Summary Sidebar */}
       <aside className="lg:col-span-4 surface-panel lg:sticky lg:top-24">
-        <h3 className="text-base font-semibold text-ink">Application Snapshot</h3>
+        <h3 className="text-base font-semibold text-ink">Your Summary</h3>
         <p className="text-[13px] text-ink-muted mt-0.5 mb-5">
-          Live summary of values that will be evaluated.
+          Quick look at the details you entered.
         </p>
 
         <dl className="divide-y divide-line text-sm">
           <div className="py-2.5 flex justify-between gap-3">
-            <dt className="text-ink-muted">Applicant</dt>
+            <dt className="text-ink-muted">Age & Status</dt>
             <dd className="font-medium text-ink text-right tabular-nums">
               {form.age || '—'} yrs · {form.maritalstatus}
             </dd>
           </div>
           <div className="py-2.5 flex justify-between gap-3">
-            <dt className="text-ink-muted">Employment</dt>
-            <dd className="font-medium text-ink text-right">
-              {form.employmenttype}
-            </dd>
+            <dt className="text-ink-muted">Work</dt>
+            <dd className="font-medium text-ink text-right">{form.employmenttype}</dd>
           </div>
           <div className="py-2.5 flex justify-between gap-3">
-            <dt className="text-ink-muted">Annual Income</dt>
+            <dt className="text-ink-muted">Yearly Income</dt>
             <dd className="font-semibold text-ink text-right tabular-nums">
               {form.income !== '' && !Number.isNaN(Number(form.income))
                 ? `$${Number(form.income).toLocaleString()}`
@@ -1017,7 +1018,7 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
             </dd>
           </div>
           <div className="py-2.5 flex justify-between gap-3">
-            <dt className="text-ink-muted">Loan Request</dt>
+            <dt className="text-ink-muted">Loan Needed</dt>
             <dd className="font-semibold text-ink text-right tabular-nums">
               {form.loanamount !== '' && !Number.isNaN(Number(form.loanamount))
                 ? `$${Number(form.loanamount).toLocaleString()}`
@@ -1026,7 +1027,7 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
             </dd>
           </div>
           <div className="py-2.5 flex justify-between gap-3">
-            <dt className="text-ink-muted">Term & Rate</dt>
+            <dt className="text-ink-muted">Time & Rate</dt>
             <dd className="font-medium text-ink text-right tabular-nums">
               {form.loanterm || '—'} mos @ {form.interestrate || '—'}%
             </dd>
@@ -1041,7 +1042,7 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
             </dd>
           </div>
           <div className="py-2.5 flex justify-between gap-3">
-            <dt className="text-ink-muted">DTI Ratio</dt>
+            <dt className="text-ink-muted">Debt Share</dt>
             <dd className="font-medium text-ink text-right tabular-nums">
               {form.dti_ratio !== '' && !Number.isNaN(Number(form.dti_ratio))
                 ? `${Math.round(Number(form.dti_ratio) * 100)}%`
@@ -1052,8 +1053,8 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
 
         {monthlyEst !== null && (
           <div className="mt-5 pt-4 border-t border-line">
-            <p className="text-[13px] text-ink-muted">Estimated monthly installment</p>
-            <p className="text-2xl font-display font-semibold text-ink tabular-nums mt-0.5">
+            <p className="text-[13px] text-ink-muted">Estimated monthly payment</p>
+            <p className="text-2xl font-display font-bold text-ink tabular-nums mt-0.5">
               ${Math.round(monthlyEst).toLocaleString()}
               <span className="text-sm font-sans font-normal text-ink-muted"> / month</span>
             </p>

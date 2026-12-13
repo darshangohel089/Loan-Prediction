@@ -15,9 +15,9 @@ function RiskMeter({ defaultProb, noDefaultProb }) {
   return (
     <div className="space-y-3">
       <div className="flex items-baseline justify-between gap-2 text-sm">
-        <span className="font-medium text-ink">Repayment vs. Default Probability</span>
+        <span className="font-medium text-ink">Chance of Paying Back vs. Risk</span>
         <span className="font-semibold text-ink tabular-nums">
-          {safePct}% repay · {defaultPct}% default
+          {safePct}% safe · {defaultPct}% risk
         </span>
       </div>
 
@@ -27,7 +27,7 @@ function RiskMeter({ defaultProb, noDefaultProb }) {
         aria-valuenow={defaultPct}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={`Default risk probability ${defaultPct} percent`}
+        aria-label={`Risk of missing payments ${defaultPct} percent`}
       >
         <div
           className="h-full bg-emerald-600 dark:bg-emerald-500 transition-[width] duration-500"
@@ -42,11 +42,11 @@ function RiskMeter({ defaultProb, noDefaultProb }) {
       <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] text-ink-muted tabular-nums">
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-emerald-500 inline-block" />
-          Low risk (No Default): {safePct}%
+          Likely to pay back: {safePct}%
         </span>
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-red-600 dark:bg-red-500 inline-block" />
-          Default risk: {defaultPct}%
+          Risk of missing payments: {defaultPct}%
         </span>
       </div>
     </div>
@@ -62,19 +62,19 @@ function deriveProfileFactors(summary) {
     if (score >= 700) {
       factors.push({
         label: `Strong credit score (${score})`,
-        detail: 'Scores above 700 historically correspond to stronger repayment track records.',
+        detail: 'People with scores above 700 usually pay their loans back on time.',
         tone: 'positive',
       })
     } else if (score < 600) {
       factors.push({
-        label: `Lower credit score (${score})`,
-        detail: 'Scores below 600 typically signal higher historical repayment risk.',
+        label: `Low credit score (${score})`,
+        detail: 'Scores under 600 are linked with a higher chance of missed payments.',
         tone: 'caution',
       })
     } else {
       factors.push({
-        label: `Moderate credit score (${score})`,
-        detail: 'Sits in the mid-range where income and debt obligations carry extra weight.',
+        label: `Average credit score (${score})`,
+        detail: 'Sits in the middle range, so income and debt matter even more.',
         tone: 'neutral',
       })
     }
@@ -85,20 +85,20 @@ function deriveProfileFactors(summary) {
     const pct = Math.round(dti * 100)
     if (dti <= 0.36) {
       factors.push({
-        label: `Manageable debt-to-income ratio (${pct}%)`,
-        detail: 'Monthly debt obligations remain within the conventional 36% guideline.',
+        label: `Low monthly debt (${pct}% of pay)`,
+        detail: 'Your current debt payments stay comfortably below 36% of your income.',
         tone: 'positive',
       })
     } else if (dti > 0.5) {
       factors.push({
-        label: `Elevated debt-to-income ratio (${pct}%)`,
-        detail: 'More than half of monthly gross income is committed to debt service.',
+        label: `Heavy monthly debt (${pct}% of pay)`,
+        detail: 'Over half of your monthly income already goes toward paying debts.',
         tone: 'caution',
       })
     } else {
       factors.push({
-        label: `Moderate debt-to-income ratio (${pct}%)`,
-        detail: 'Debt obligations take up a noticeable share of monthly gross income.',
+        label: `Moderate monthly debt (${pct}% of pay)`,
+        detail: 'A fair share of monthly pay already goes to existing debts.',
         tone: 'neutral',
       })
     }
@@ -110,14 +110,14 @@ function deriveProfileFactors(summary) {
     const ratio = loanAmt / income
     if (ratio <= 1.0) {
       factors.push({
-        label: 'Conservative loan-to-income ratio',
-        detail: `Requested amount ($${loanAmt.toLocaleString()}) is within one year of annual income.`,
+        label: 'Loan fits your yearly pay',
+        detail: `The loan ($${loanAmt.toLocaleString()}) is less than one year of your income.`,
         tone: 'positive',
       })
     } else if (ratio >= 2.5) {
       factors.push({
-        label: 'High loan amount relative to income',
-        detail: `Requested loan is ${ratio.toFixed(1)}x annual gross income.`,
+        label: 'Large loan compared to pay',
+        detail: `The loan is ${ratio.toFixed(1)} times higher than your yearly income.`,
         tone: 'caution',
       })
     }
@@ -125,22 +125,22 @@ function deriveProfileFactors(summary) {
 
   if (summary.employmenttype === 'Unemployed') {
     factors.push({
-      label: 'Currently unemployed',
-      detail: 'Absence of active employment income increases repayment uncertainty.',
+      label: 'Not currently working',
+      detail: 'Without regular work income, keeping up with payments can be harder.',
       tone: 'caution',
     })
   } else if (Number(summary.monthsemployed) >= 24) {
     factors.push({
-      label: `Stable employment tenure (${summary.monthsemployed} months)`,
-      detail: 'Two or more years with an employer supports steady income continuity.',
+      label: `Steady job (${summary.monthsemployed} months)`,
+      detail: 'Staying in a job for 2 or more years shows steady income.',
       tone: 'positive',
     })
   }
 
   if (summary.hascosigner === 'Yes') {
     factors.push({
-      label: 'Co-signer included',
-      detail: 'A co-signer adds secondary repayment backing to the loan application.',
+      label: 'Has a co-signer',
+      detail: 'Having a co-signer gives extra backing if payments get tight.',
       tone: 'positive',
     })
   }
@@ -170,7 +170,7 @@ function SingleModelCard({ result }) {
           <div>
             <p className="text-sm font-semibold text-ink">{result.model_label}</p>
             <p className="text-[13px] text-ink-muted">
-              {isDefault ? 'High risk (Default likely)' : 'Low risk (Likely to repay)'}
+              {isDefault ? 'High risk (May miss payments)' : 'Low risk (Likely to repay)'}
             </p>
           </div>
         </div>
@@ -192,7 +192,7 @@ function SingleModelCard({ result }) {
         />
       ) : (
         <p className="text-sm text-ink-muted">
-          This model outputs a binary classification without probability scores.
+          This model gives a simple Yes/No result without a percentage score.
         </p>
       )}
     </div>
@@ -211,11 +211,8 @@ export default function PredictionResult({ result, allResults, inputSummary, onE
   const factors = deriveProfileFactors(inputSummary)
 
   return (
-    <section
-      aria-live="polite"
-      className="mt-8 space-y-6"
-    >
-      {/* Prominent Outcome Hero Banner */}
+    <section aria-live="polite" className="mt-8 space-y-6">
+      {/* Outcome Hero Banner */}
       <div
         className={`rounded-2xl border p-6 sm:p-8 ${
           overallRiskHigh
@@ -235,31 +232,31 @@ export default function PredictionResult({ result, allResults, inputSummary, onE
               {overallRiskHigh ? <ShieldAlert size={28} /> : <CheckCircle2 size={28} />}
             </div>
             <div>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
                 {isMulti
                   ? overallRiskHigh
-                    ? 'Elevated Default Risk Across Models'
-                    : 'Low Risk Across Models'
+                    ? 'High Risk — May Struggle to Repay'
+                    : 'Low Risk — Likely to Pay Back on Time'
                   : overallRiskHigh
-                  ? 'High Risk — Potential Default Detected'
-                  : 'Low Risk — Likely to Repay on Time'}
+                  ? 'High Risk — May Struggle to Repay'
+                  : 'Low Risk — Likely to Pay Back on Time'}
               </h2>
               <p className="text-sm sm:text-base text-ink-muted mt-1.5 max-w-2xl leading-relaxed">
                 {isMulti ? (
                   <>
-                    <strong>{noDefaultCount}</strong> of {results.length} models predicted{' '}
-                    <strong>No Default</strong>, and <strong>{defaultCount}</strong> predicted{' '}
-                    <strong>Default</strong> for this applicant profile.
+                    <strong>{noDefaultCount}</strong> out of {results.length} models say{' '}
+                    <strong>Low Risk</strong>, and <strong>{defaultCount}</strong> say{' '}
+                    <strong>High Risk</strong> for this loan.
                   </>
                 ) : overallRiskHigh ? (
                   <>
-                    Based on the profile evaluated by <strong>{primaryResult.model_label}</strong>,
-                    this application shows patterns associated with higher historical default risk.
+                    <strong>{primaryResult.model_label}</strong> found patterns similar to past
+                    loans where payments were missed.
                   </>
                 ) : (
                   <>
-                    Based on the profile evaluated by <strong>{primaryResult.model_label}</strong>,
-                    this application aligns with borrowers who historically repaid their loans.
+                    <strong>{primaryResult.model_label}</strong> found patterns similar to past
+                    loans that were paid back on time.
                   </>
                 )}
               </p>
@@ -273,12 +270,11 @@ export default function PredictionResult({ result, allResults, inputSummary, onE
               className="btn-secondary shrink-0 self-start sm:self-center"
             >
               <Pencil size={15} />
-              Edit details
+              Edit & try again
             </button>
           )}
         </div>
 
-        {/* Single-model primary probability meter */}
         {!isMulti &&
           primaryResult.confidence !== null &&
           primaryResult.confidence !== undefined && (
@@ -305,7 +301,7 @@ export default function PredictionResult({ result, allResults, inputSummary, onE
         <div className="surface-panel">
           <div className="flex items-center gap-2 mb-4">
             <TrendingUp size={18} className="text-accent shrink-0" />
-            <h3 className="text-lg font-semibold text-ink">Key Applicant Profile Factors</h3>
+            <h3 className="text-lg font-semibold text-ink">What Stood Out in Your Details</h3>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {factors.map((f) => (
@@ -336,9 +332,9 @@ export default function PredictionResult({ result, allResults, inputSummary, onE
       {inputSummary && (
         <details className="surface-panel group">
           <summary className="font-semibold text-ink text-sm list-none flex items-center justify-between cursor-pointer select-none">
-            <span>Submitted Application Details</span>
+            <span>All Details You Entered</span>
             <span className="inline-flex items-center gap-1 text-[13px] text-accent-ink font-medium">
-              View all 16 fields
+              Show all 16 items
               <ChevronDown
                 size={16}
                 className="transition-transform duration-150 group-open:rotate-180"
@@ -358,13 +354,12 @@ export default function PredictionResult({ result, allResults, inputSummary, onE
         </details>
       )}
 
-      {/* Mandatory Disclaimer */}
+      {/* Disclaimer */}
       <div className="rounded-xl border border-line bg-subtle/60 px-4 py-3.5 flex items-start gap-3 text-[13px] text-ink-muted">
         <Info size={16} className="shrink-0 mt-0.5 text-accent" />
         <p>
-          <strong>Disclaimer:</strong> This prediction is a statistical estimate generated from
-          historical loan records and is provided for informational guidance only. It does not
-          constitute financial advice or a final credit or lending decision.
+          <strong>Please note:</strong> This result is only an estimate based on past loan records.
+          It is not financial advice or a final bank approval.
         </p>
       </div>
     </section>

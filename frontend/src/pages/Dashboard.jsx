@@ -29,20 +29,20 @@ export default function Dashboard() {
 
   return (
     <div>
-      {/* Opening Focal Section */}
+      {/* Opening Section */}
       <section className="border-b border-line bg-surface">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="max-w-3xl">
-            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.08]">
-              Clear, transparent loan default risk assessment.
+            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.1]">
+              Check if a loan is safe to approve.
             </h1>
             <p className="text-base sm:text-lg text-ink-muted mt-4 max-w-2xl leading-relaxed">
-              Evaluate borrower profiles in four guided steps using models trained on 255,347
-              historical loan records.
+              Answer a few simple questions in 4 easy steps to see if a borrower is likely to pay
+              back their loan on time.
             </p>
             <div className="mt-7">
               <Link to="/predict" className="btn-primary text-base px-7 py-3.5">
-                Check a loan application
+                Start loan check
                 <ArrowRight size={18} />
               </Link>
             </div>
@@ -52,17 +52,17 @@ export default function Dashboard() {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
         {/* Key Figures */}
-        <section aria-label="System summary">
+        <section aria-label="Quick numbers">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { label: 'Historical Records', value: '255,347', detail: 'Loan_default.csv' },
-              { label: 'Trained Models', value: '4', detail: 'LR · DT · KNN · NB' },
-              { label: 'Top Accuracy', value: '88.59%', detail: 'Logistic Regression' },
-              { label: 'Saved Assessments', value: String(historyCount), detail: 'Recorded predictions' },
+              { label: 'Past Loan Records', value: '255,347', detail: 'Real loan data' },
+              { label: 'Prediction Models', value: '4', detail: 'LR · DT · KNN · NB' },
+              { label: 'Best Accuracy', value: '88.59%', detail: 'Logistic Regression' },
+              { label: 'Saved Checks', value: String(historyCount), detail: 'Past predictions' },
             ].map((item) => (
               <div key={item.label} className="surface-panel p-5 sm:p-6">
                 <p className="text-sm text-ink-muted">{item.label}</p>
-                <p className="font-display text-3xl font-semibold text-ink tabular-nums mt-1">
+                <p className="font-display text-3xl font-bold text-ink tabular-nums mt-1">
                   {item.value}
                 </p>
                 <p className="text-[13px] text-ink-muted mt-1">{item.detail}</p>
@@ -72,33 +72,33 @@ export default function Dashboard() {
         </section>
 
         {/* Navigation Shortcuts */}
-        <section aria-label="Workspace actions">
-          <h2 className="text-lg font-semibold text-ink mb-4">Tools & Reference</h2>
+        <section aria-label="What you can do">
+          <h2 className="text-lg font-semibold text-ink mb-4">Quick Links</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               {
                 to: '/predict',
                 icon: ShieldCheck,
-                title: 'New Risk Check',
-                desc: 'Step-by-step borrower evaluation.',
+                title: 'New Loan Check',
+                desc: 'Check a borrower in 4 simple steps.',
               },
               {
                 to: '/compare',
                 icon: BarChart3,
                 title: 'Compare Models',
-                desc: 'Accuracy, recall, and confusion matrices.',
+                desc: 'See how each model scores.',
               },
               {
                 to: '/statistics',
                 icon: Database,
-                title: 'Dataset Insights',
-                desc: 'Feature ranges and class balance.',
+                title: 'Loan Data',
+                desc: 'See what information the models use.',
               },
               {
                 to: '/history',
                 icon: History,
-                title: 'Assessment History',
-                desc: 'Review or remove past checks.',
+                title: 'Saved History',
+                desc: 'View or remove past checks.',
               },
             ].map(({ to, icon: Icon, title, desc }) => (
               <Link
@@ -124,16 +124,14 @@ export default function Dashboard() {
         <section className="surface-panel">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
             <div>
-              <h2 className="text-lg font-semibold text-ink">Model Performance Summary</h2>
-              <p className="text-sm text-ink-muted">
-                Benchmarked on the 20% hold-out test split (51,070 records).
-              </p>
+              <h2 className="text-lg font-semibold text-ink">How Each Model Performs</h2>
+              <p className="text-sm text-ink-muted">Tested on 51,070 real loan records.</p>
             </div>
             <Link
               to="/compare"
               className="text-sm font-semibold text-accent-ink hover:underline shrink-0"
             >
-              View detailed charts →
+              See full charts →
             </Link>
           </div>
 
@@ -146,7 +144,7 @@ export default function Dashboard() {
                   <th className="py-3 px-3">Precision</th>
                   <th className="py-3 px-3">Recall</th>
                   <th className="py-3 px-3">F1-Score</th>
-                  <th className="py-3 pl-3">Note</th>
+                  <th className="py-3 pl-3">Pick</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line tabular-nums">
@@ -164,10 +162,10 @@ export default function Dashboard() {
                       {isBest ? (
                         <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-emerald-700 dark:text-emerald-400">
                           <CheckCircle2 size={14} />
-                          Recommended
+                          Best overall
                         </span>
                       ) : (
-                        <span className="text-[13px] text-ink-muted">Alternative</span>
+                        <span className="text-[13px] text-ink-muted">Other option</span>
                       )}
                     </td>
                   </tr>
@@ -182,20 +180,18 @@ export default function Dashboard() {
           <div className="surface-panel p-5 flex items-start gap-3.5">
             <CheckCircle2 size={20} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-base font-semibold text-ink">Low Risk (No Default)</h3>
+              <h3 className="text-base font-semibold text-ink">Safe to Repay (Low Risk)</h3>
               <p className="text-sm text-ink-muted mt-1 leading-relaxed">
-                Indicates the borrower profile resembles loans that were repaid on schedule (~78% of
-                historical records).
+                Matches borrowers who paid back their loan on time (about 78% of past loans).
               </p>
             </div>
           </div>
           <div className="surface-panel p-5 flex items-start gap-3.5">
             <AlertTriangle size={20} className="text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-base font-semibold text-ink">High Risk (Default)</h3>
+              <h3 className="text-base font-semibold text-ink">Risk of Missing Payments (High Risk)</h3>
               <p className="text-sm text-ink-muted mt-1 leading-relaxed">
-                Flags profiles matching historical defaults (~22% of dataset) for closer manual
-                review by a loan officer.
+                Matches borrowers who missed payments or could not repay (about 22% of past loans).
               </p>
             </div>
           </div>

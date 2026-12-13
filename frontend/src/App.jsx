@@ -33,9 +33,9 @@ export default function App() {
         </main>
         <footer className="border-t border-line bg-surface/60 text-ink-muted text-sm py-5">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-            <p>LoanGuard · Loan Default Risk Assessment</p>
+            <p>LoanGuard · Loan Risk Checker</p>
             <p className="text-[13px]">
-              Estimates are for informational guidance only and are not a final lending decision.
+              Note: Results are estimates only and not a final bank decision.
             </p>
           </div>
         </footer>

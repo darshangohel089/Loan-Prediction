@@ -61,12 +61,11 @@ export default function ModelComparison() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
       <div className="max-w-2xl">
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
-          Model Comparison
+        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+          Compare Models
         </h1>
         <p className="text-base text-ink-muted mt-2">
-          Compare accuracy, precision, recall, and confusion matrices across all four trained
-          models.
+          See how accurate each of the 4 prediction models is on real loan records.
         </p>
       </div>
 
@@ -77,7 +76,7 @@ export default function ModelComparison() {
       </div>
 
       <div className="surface-panel">
-        <h2 className="text-lg font-semibold text-ink mb-4">Metrics Comparison</h2>
+        <h2 className="text-lg font-semibold text-ink mb-4">Score Comparison Chart</h2>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={barData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border-line))" />
@@ -108,8 +107,8 @@ export default function ModelComparison() {
       <div className="surface-panel">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <div>
-            <h2 className="text-lg font-semibold text-ink">Confusion Matrix</h2>
-            <p className="text-sm text-ink-muted">Evaluated on 51,070 test records (20% split).</p>
+            <h2 className="text-lg font-semibold text-ink">Correct vs. Missed Predictions</h2>
+            <p className="text-sm text-ink-muted">Tested on 51,070 past loan records.</p>
           </div>
           <div className="inline-flex flex-wrap gap-1.5 bg-subtle p-1 rounded-xl">
             {models.map((m) => (
@@ -136,7 +135,7 @@ export default function ModelComparison() {
       </div>
 
       <div className="surface-panel">
-        <h2 className="text-lg font-semibold text-ink mb-4">Detailed Metrics Table</h2>
+        <h2 className="text-lg font-semibold text-ink mb-4">All Scores Table</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>

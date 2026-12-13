@@ -14,10 +14,10 @@ import {
 } from 'lucide-react'
 
 const links = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/', label: 'Home', icon: LayoutDashboard },
   { to: '/predict', label: 'Check Loan', icon: ShieldCheck },
   { to: '/compare', label: 'Compare Models', icon: BarChart3 },
-  { to: '/statistics', label: 'Dataset', icon: Database },
+  { to: '/statistics', label: 'Loan Data', icon: Database },
   { to: '/history', label: 'History', icon: History },
   { to: '/about', label: 'About', icon: Info },
 ]

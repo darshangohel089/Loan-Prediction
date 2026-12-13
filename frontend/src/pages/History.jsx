@@ -40,7 +40,7 @@ export default function History() {
       const res = await getHistory(0, 100)
       setRecords(res.data)
     } catch {
-      toast.error('Failed to load history')
+      toast.error('Could not load saved checks.')
     } finally {
       setLoading(false)
     }
@@ -54,20 +54,20 @@ export default function History() {
     try {
       await deleteHistory(id)
       setRecords((prev) => prev.filter((r) => r.id !== id))
-      toast.success('Record deleted')
+      toast.success('Record removed')
     } catch {
-      toast.error('Delete failed')
+      toast.error('Could not remove record')
     }
   }
 
   const handleClear = async () => {
-    if (!window.confirm('Clear all prediction history? This cannot be undone.')) return
+    if (!window.confirm('Delete all saved loan checks? This cannot be undone.')) return
     try {
       await clearHistory()
       setRecords([])
       toast.success('History cleared')
     } catch {
-      toast.error('Clear failed')
+      toast.error('Could not clear history')
     }
   }
 
@@ -75,11 +75,11 @@ export default function History() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
-            Assessment History
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+            Saved Loan Checks
           </h1>
           <p className="text-base text-ink-muted mt-1.5 tabular-nums">
-            {records.length} record{records.length !== 1 ? 's' : ''} saved
+            {records.length} saved check{records.length !== 1 ? 's' : ''}
           </p>
         </div>
 
@@ -108,9 +108,9 @@ export default function History() {
       ) : records.length === 0 ? (
         <div className="surface-panel text-center py-14">
           <HistoryIcon size={36} className="mx-auto text-ink-muted/60 mb-3" />
-          <p className="text-base font-semibold text-ink">No saved assessments yet</p>
+          <p className="text-base font-semibold text-ink">No saved loan checks yet</p>
           <p className="text-sm text-ink-muted mt-1 mb-5">
-            Run a loan risk check to record predictions here.
+            Run a loan check and your results will show up here.
           </p>
           <Link to="/predict" className="btn-primary">
             Check a loan
@@ -177,7 +177,7 @@ export default function History() {
                     <button
                       type="button"
                       onClick={() => handleDelete(r.id)}
-                      aria-label="Delete assessment record"
+                      aria-label="Delete saved check"
                       title="Delete"
                       className="p-2 rounded-xl border border-line text-ink-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
                     >
@@ -189,7 +189,7 @@ export default function History() {
                 {isOpen && r.input_features && (
                   <div className="mt-4 pt-4 border-t border-line">
                     <p className="text-[13px] font-semibold text-ink-muted mb-3">
-                      Submitted Applicant Features
+                      Details Entered
                     </p>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                       {Object.entries(r.input_features).map(([k, v]) => (

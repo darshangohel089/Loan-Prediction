@@ -33,7 +33,7 @@ export default function Predict() {
       setResult(res.data.result)
       setInputSummary(res.data.input_summary)
       setMode('single')
-      toast.success('Loan risk assessment complete.')
+      toast.success('Loan check finished!')
       scrollToResult()
     } catch (err) {
       toast.error(err.message)
@@ -51,7 +51,7 @@ export default function Predict() {
       setAllResults(res.data.results)
       setInputSummary(res.data.input_summary)
       setMode('all')
-      toast.success('All 4 models compared.')
+      toast.success('All 4 models checked!')
       scrollToResult()
     } catch (err) {
       toast.error(err.message)
@@ -64,11 +64,11 @@ export default function Predict() {
     <div ref={formTopRef} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       {/* Page Header */}
       <div className="mb-8 max-w-2xl">
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
-          Check Loan Eligibility & Risk
+        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+          Check Your Loan Risk
         </h1>
         <p className="text-base text-ink-muted mt-2 leading-relaxed">
-          Complete the four short sections below to estimate repayment likelihood and default risk.
+          Fill in 4 short steps below to see how likely the loan is to be paid back on time.
         </p>
       </div>
 
@@ -83,10 +83,10 @@ export default function Predict() {
         >
           <Loader2 size={20} className="animate-spin text-accent shrink-0" />
           <div>
-            <p className="text-sm font-semibold text-ink">Analyzing loan profile...</p>
+            <p className="text-sm font-semibold text-ink">Checking your loan details...</p>
             <p className="text-[13px] text-ink-muted">
-              Evaluating applicant details with the ML backend. The first request after server
-              inactivity may take up to a minute.
+              Please wait while we calculate the result. The first check may take up to a minute
+              while the server wakes up.
             </p>
           </div>
         </div>
