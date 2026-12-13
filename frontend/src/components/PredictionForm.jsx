@@ -61,7 +61,7 @@ function Select({ value, onChange, options }) {
   )
 }
 
-export default function PredictionForm({ onSubmit, onSubmitAll, loading, serverReady = true }) {
+export default function PredictionForm({ onSubmit, onSubmitAll, loading }) {
   const [form, setForm] = useState(DEFAULT_VALUES)
 
   const set = (key) => (val) => setForm((f) => ({ ...f, [key]: val }))
@@ -148,17 +148,17 @@ export default function PredictionForm({ onSubmit, onSubmitAll, loading, serverR
       {/* ── Actions ── */}
       <div className="flex flex-col sm:flex-row gap-3">
         <button
-          className="btn-primary flex items-center justify-center gap-2 flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="btn-primary flex items-center justify-center gap-2 flex-1"
           onClick={() => onSubmit(buildPayload())}
-          disabled={loading || !serverReady}
+          disabled={loading}
         >
           {loading ? <Loader2 size={16} className="animate-spin" /> : null}
           Predict with {MODEL_OPTIONS.find(m => m.value === form.model_name)?.label}
         </button>
         <button
-          className="btn-secondary flex items-center justify-center gap-2 flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="btn-secondary flex items-center justify-center gap-2 flex-1"
           onClick={() => onSubmitAll(buildPayload())}
-          disabled={loading || !serverReady}
+          disabled={loading}
         >
           {loading ? <Loader2 size={16} className="animate-spin" /> : null}
           Compare All Models
