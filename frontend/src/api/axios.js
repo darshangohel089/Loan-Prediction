@@ -1,10 +1,17 @@
 import axios from 'axios'
 
+const RAW_API_URL = import.meta.env.VITE_API_URL || 'https://loan-prediction-api-z2k5.onrender.com'
+const API_URL = RAW_API_URL.replace(/\/+$/, '')
+
 const api = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL}/api`,
+  baseURL: `${API_URL}/api`,
   headers: { 'Content-Type': 'application/json' },
   timeout: 120000,
 })
+
+// Health check API to wake up Render backend
+export const checkHealth = () =>
+  axios.get(`${API_URL}/health`, { timeout: 120000 })
 
 api.interceptors.response.use(
   (res) => res,
