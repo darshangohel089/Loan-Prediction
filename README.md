@@ -148,6 +148,23 @@ All metrics computed on 20% test split (`random_state=42`).
 | GET  | `/api/history` | Prediction history |
 | DELETE | `/api/history/{id}` | Delete a record |
 | DELETE | `/api/history` | Clear all history |
+| GET / HEAD | `/health` | Lightweight health check |
+
+---
+
+## Keeping the Render server awake
+
+Render's free tier spins down services after ~15 minutes of inactivity, which makes the first request after sleep take up to 1–2 minutes. You can keep the backend awake using a lightweight monitor on `/health` (returns `{"status": "ok"}` in milliseconds without touching the database or ML models):
+
+- **Endpoint URL pattern**: `https://<service-name>.onrender.com/health`
+  - For this deployment: `https://loan-prediction-api-z2k5.onrender.com/health`
+- **UptimeRobot (free)**:
+  1. Create a free account on [UptimeRobot](https://uptimerobot.com/) and click **Add New Monitor**.
+  2. Choose **HTTP(s)** as the Monitor Type.
+  3. Paste your `/health` URL (`https://loan-prediction-api-z2k5.onrender.com/health`) and set the Monitoring Interval to **5 minutes**.
+- **cron-job.org (alternative)**:
+  1. Create a free cron job on [cron-job.org](https://cron-job.org/) pointing to your `/health` URL on a **every 5 minutes** schedule (`*/5 * * * *`).
+- **Free tier quota**: Render's free tier includes **~750 instance hours/month**, which is enough to keep one web service running 24/7 (744 hours in a 31-day month).
 
 ---
 

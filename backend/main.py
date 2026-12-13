@@ -59,6 +59,6 @@ async def root():
     }
 
 
-@app.get("/health", tags=["Root"])
+@app.api_route("/health", methods=["GET", "HEAD"], tags=["Root"])
 async def health():
     return {"status": "ok"}
