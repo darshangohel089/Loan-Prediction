@@ -9,10 +9,14 @@ BASE_DIR = Path(__file__).resolve().parent
 
 DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR}/loan_predictions.db")
 
-ALLOWED_ORIGINS: list[str] = os.getenv(
-    "ALLOWED_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173"
-).split(",")
+ALLOWED_ORIGINS: list[str] = [
+    o.strip().rstrip("/")
+    for o in os.getenv(
+        "ALLOWED_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if o.strip()
+]
 
 MODEL_DIR: Path = BASE_DIR / os.getenv("MODEL_DIR", "models")
 
