@@ -6,6 +6,4 @@ scikit-learn==1.9.0
 pandas
 numpy
 joblib
-sqlalchemy
-aiosqlite
 python-multipart

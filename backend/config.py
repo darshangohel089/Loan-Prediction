@@ -7,8 +7,6 @@ load_dotenv()
 # Base directory (backend/)
 BASE_DIR = Path(__file__).resolve().parent
 
-DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR}/loan_predictions.db")
-
 ALLOWED_ORIGINS: list[str] = [
     o.strip().rstrip("/")
     for o in os.getenv(

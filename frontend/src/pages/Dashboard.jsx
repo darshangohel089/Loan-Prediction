@@ -1,15 +1,13 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ShieldCheck,
   Database,
   BarChart3,
-  History,
+  Info,
   ArrowRight,
   CheckCircle2,
   AlertTriangle,
 } from 'lucide-react'
-import { getHistoryCount } from '../api/axios'
 
 const MODEL_ROWS = [
   ['Logistic Regression', '88.59%', '62.03%', '3.10%', '5.91%', true],
@@ -19,14 +17,6 @@ const MODEL_ROWS = [
 ]
 
 export default function Dashboard() {
-  const [historyCount, setHistoryCount] = useState('—')
-
-  useEffect(() => {
-    getHistoryCount()
-      .then((r) => setHistoryCount(r.data.count))
-      .catch(() => setHistoryCount('—'))
-  }, [])
-
   return (
     <div>
       {/* Opening Section */}
@@ -58,7 +48,7 @@ export default function Dashboard() {
               { label: 'Past Loan Records', value: '255,347', detail: 'Real loan data' },
               { label: 'Prediction Models', value: '4', detail: 'LR · DT · KNN · NB' },
               { label: 'Best Accuracy', value: '88.59%', detail: 'Logistic Regression' },
-              { label: 'Saved Checks', value: String(historyCount), detail: 'Past predictions' },
+              { label: 'Details Checked', value: '16', detail: 'Income, credit & loan terms' },
             ].map((item) => (
               <div key={item.label} className="surface-panel p-5 sm:p-6">
                 <p className="text-sm text-ink-muted">{item.label}</p>
@@ -95,10 +85,10 @@ export default function Dashboard() {
                 desc: 'See what information the models use.',
               },
               {
-                to: '/history',
-                icon: History,
-                title: 'Saved History',
-                desc: 'View or remove past checks.',
+                to: '/about',
+                icon: Info,
+                title: 'About LoanGuard',
+                desc: 'Learn how each model works.',
               },
             ].map(({ to, icon: Icon, title, desc }) => (
               <Link

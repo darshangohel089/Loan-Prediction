@@ -7,17 +7,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import ALLOWED_ORIGINS
-from database import create_tables
 from services.model_loader import load_all_models
-from routes import predict, models_info, history
+from routes import predict, models_info
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Startup: create DB tables and load ML models."""
-    create_tables()
+    """Startup: load ML models."""
     load_all_models()
-    print("[OK] Models loaded and database ready.")
+    print("[OK] Models loaded and API ready.")
     yield
     # Shutdown actions (none needed)
 
@@ -47,7 +45,6 @@ app.add_middleware(
 # ── Routes ────────────────────────────────────────────────────────────────────
 app.include_router(predict.router)
 app.include_router(models_info.router)
-app.include_router(history.router)
 
 
 @app.get("/", tags=["Root"])

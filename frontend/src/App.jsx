@@ -5,7 +5,6 @@ import Dashboard from './pages/Dashboard'
 import Predict from './pages/Predict'
 import ModelComparison from './pages/ModelComparison'
 import Statistics from './pages/Statistics'
-import History from './pages/History'
 import About from './pages/About'
 
 export default function App() {
@@ -27,7 +26,6 @@ export default function App() {
             <Route path="/predict" element={<Predict />} />
             <Route path="/compare" element={<ModelComparison />} />
             <Route path="/statistics" element={<Statistics />} />
-            <Route path="/history" element={<History />} />
             <Route path="/about" element={<About />} />
           </Routes>
         </main>

@@ -29,12 +29,4 @@ export const getModels = () => api.get('/models')
 export const getModelInfo = (key) => api.get(`/models/${key}`)
 export const getDatasetStats = () => api.get('/models/dataset-stats')
 
-// History APIs
-export const getHistory = (skip = 0, limit = 50) =>
-  api.get('/history', { params: { skip, limit } })
-
-export const getHistoryCount = () => api.get('/history/count')
-export const deleteHistory = (id) => api.delete(`/history/${id}`)
-export const clearHistory = () => api.delete('/history')
-
 export default api

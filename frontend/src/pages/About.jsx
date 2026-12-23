@@ -93,7 +93,7 @@ export default function About() {
               <li>Python & FastAPI</li>
               <li>scikit-learn (LR, DT, KNN, NB)</li>
               <li>pandas & NumPy</li>
-              <li>SQLite + SQLAlchemy (saved history)</li>
+              <li>Pydantic validation & joblib</li>
             </ul>
           </div>
           <div>

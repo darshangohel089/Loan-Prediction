@@ -15,15 +15,13 @@ ML/
 ├── backend/
 │   ├── main.py               # FastAPI entry point
 │   ├── config.py             # Config, model metrics, paths
-│   ├── database.py           # SQLite / SQLAlchemy setup
 │   ├── train_models.py       # One-time training script
 │   ├── requirements.txt
 │   ├── .env.example
 │   ├── models/               # Saved .pkl files (generated)
 │   ├── routes/
 │   │   ├── predict.py
-│   │   ├── models_info.py
-│   │   └── history.py
+│   │   └── models_info.py
 │   ├── schemas/
 │   │   └── loan_schema.py
 │   ├── services/
@@ -52,7 +50,6 @@ ML/
             ├── Predict.jsx
             ├── ModelComparison.jsx
             ├── Statistics.jsx
-            ├── History.jsx
             └── About.jsx
 ```
 
@@ -145,16 +142,13 @@ All metrics computed on 20% test split (`random_state=42`).
 | POST | `/api/predict/all` | Compare all models |
 | GET  | `/api/models` | All model metrics |
 | GET  | `/api/models/dataset-stats` | Dataset statistics |
-| GET  | `/api/history` | Prediction history |
-| DELETE | `/api/history/{id}` | Delete a record |
-| DELETE | `/api/history` | Clear all history |
 | GET / HEAD | `/health` | Lightweight health check |
 
 ---
 
 ## Keeping the Render server awake
 
-Render's free tier spins down services after ~15 minutes of inactivity, which makes the first request after sleep take up to 1–2 minutes. You can keep the backend awake using a lightweight monitor on `/health` (returns `{"status": "ok"}` in milliseconds without touching the database or ML models):
+Render's free tier spins down services after ~15 minutes of inactivity, which makes the first request after sleep take up to 1–2 minutes. You can keep the backend awake using a lightweight monitor on `/health` (returns `{"status": "ok"}` in milliseconds without loading ML models or doing heavy work):
 
 - **Endpoint URL pattern**: `https://<service-name>.onrender.com/health`
   - For this deployment: `https://loan-prediction-api-z2k5.onrender.com/health`

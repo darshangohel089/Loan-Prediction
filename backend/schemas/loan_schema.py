@@ -1,6 +1,5 @@
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 from typing import Optional, List
-from datetime import datetime
 from enum import Enum
 
 
@@ -90,18 +89,6 @@ class PredictionResponse(BaseModel):
 class AllModelsResult(BaseModel):
     results: List[SingleModelResult]
     input_summary: dict
-
-
-class HistoryItem(BaseModel):
-    id:               int
-    model_used:       str
-    prediction:       int
-    prediction_label: str
-    confidence:       Optional[float]
-    input_features:   dict
-    created_at:       datetime
-
-    model_config = {"from_attributes": True}
 
 
 class ModelMetrics(BaseModel):
