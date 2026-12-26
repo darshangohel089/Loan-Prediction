@@ -36,8 +36,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_origin_regex=r"https://(loan-prediction|loanguard)-.*\.vercel\.app",
-    allow_credentials=True,
+    allow_origin_regex=r"https://((loan-prediction|loanguard)-.*|my-loan-check)\.vercel\.app",    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
